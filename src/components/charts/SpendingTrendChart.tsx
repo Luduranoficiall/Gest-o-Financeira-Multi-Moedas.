@@ -65,21 +65,21 @@ export const SpendingTrendChart: React.FC<SpendingTrendChartProps> = ({
   const areaPath = `${linePath} L ${svgPoints[svgPoints.length - 1].x} ${chartHeight - padBottom} L ${svgPoints[0].x} ${chartHeight - padBottom} Z`;
 
   return (
-    <div className="w-full bg-slate-900/80 backdrop-blur-md rounded-2xl p-5 border border-slate-800 shadow-xl">
+    <div className="w-full bg-white dark:bg-slate-900/80 backdrop-blur-md rounded-2xl p-5 border border-slate-300 dark:border-slate-800 shadow-sm dark:shadow-xl transition-colors">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="text-base font-semibold text-slate-100">
+          <h3 className="text-base font-bold text-slate-950 dark:text-slate-100">
             Evolução Acumulada de Despesas
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             Trajetória dos gastos no período ({baseCurrency})
           </p>
         </div>
         <div className="text-right">
-          <span className="text-sm font-bold text-rose-400">
+          <span className="text-sm font-extrabold text-rose-700 dark:text-rose-400 font-mono tabular-nums">
             {formatCurrency(runningTotal, baseCurrency)}
           </span>
-          <p className="text-[10px] text-slate-400">Total Acumulado</p>
+          <p className="text-[10px] font-medium text-slate-600 dark:text-slate-400">Total Acumulado</p>
         </div>
       </div>
 
@@ -87,8 +87,8 @@ export const SpendingTrendChart: React.FC<SpendingTrendChartProps> = ({
         <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} className="w-full h-40 select-none">
           <defs>
             <linearGradient id="spendingGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.0" />
+              <stop offset="0%" stopColor="var(--chart-trend)" stopOpacity="0.32" />
+              <stop offset="100%" stopColor="var(--chart-trend)" stopOpacity="0.02" />
             </linearGradient>
           </defs>
 
@@ -102,10 +102,10 @@ export const SpendingTrendChart: React.FC<SpendingTrendChartProps> = ({
                 y1={y}
                 x2={chartWidth - 20}
                 y2={y}
-                stroke="#334155"
+                stroke="var(--chart-grid)"
                 strokeDasharray="4 4"
-                strokeWidth="0.8"
-                opacity="0.4"
+                strokeWidth="1"
+                style={{ opacity: 'var(--chart-grid-opacity)' }}
               />
             );
           })}
@@ -117,8 +117,8 @@ export const SpendingTrendChart: React.FC<SpendingTrendChartProps> = ({
           <path
             d={linePath}
             fill="none"
-            stroke="#f43f5e"
-            strokeWidth="2.5"
+            stroke="var(--chart-trend)"
+            strokeWidth="2.75"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -129,9 +129,9 @@ export const SpendingTrendChart: React.FC<SpendingTrendChartProps> = ({
               <circle
                 cx={p.x}
                 cy={p.y}
-                r="4"
-                fill="#f43f5e"
-                stroke="#1e293b"
+                r="4.5"
+                fill="var(--chart-trend)"
+                stroke="var(--chart-trend-dot-stroke)"
                 strokeWidth="2"
                 className="transition-transform group-hover:scale-150"
               />
@@ -139,8 +139,10 @@ export const SpendingTrendChart: React.FC<SpendingTrendChartProps> = ({
                 x={p.x}
                 y={chartHeight - 6}
                 textAnchor="middle"
-                fill="#94a3b8"
+                fill="var(--chart-axis)"
                 fontSize="10"
+                fontWeight="600"
+                fontFamily="var(--font-mono)"
               >
                 {p.dayLabel}
               </text>

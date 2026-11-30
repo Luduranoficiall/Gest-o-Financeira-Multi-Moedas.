@@ -8,6 +8,7 @@ import {
 } from '@vis.gl/react-google-maps';
 import { CurrencyCode, ExchangeRates, Transaction, Category } from '../../types/finance';
 import { CURRENCIES, convertCurrency, formatCurrency } from '../../services/currencyService';
+import { isValidCoordinates } from '../../utils/security';
 import {
   MapPin,
   Compass,
@@ -26,6 +27,7 @@ interface ExpenseMapProps {
   baseCurrency: CurrencyCode;
   rates: ExchangeRates;
   apiKey: string;
+  theme?: 'dark' | 'light';
   onOpenNewTransactionWithLocation?: (location: { name: string; address?: string; lat: number; lng: number; city?: string; country?: string }) => void;
 }
 
@@ -51,11 +53,12 @@ export const ExpenseMap: React.FC<ExpenseMapProps> = ({
   baseCurrency,
   rates,
   apiKey,
+  theme = 'dark',
   onOpenNewTransactionWithLocation,
 }) => {
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
   const [currencyFilter, setCurrencyFilter] = useState<string>('ALL');
-  const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
+  const [categoryFilter] = useState<string>('ALL');
   const [mapTarget, setMapTarget] = useState<{ lat: number; lng: number; zoom: number } | null>({
     lat: 20,
     lng: 0,
@@ -65,7 +68,7 @@ export const ExpenseMap: React.FC<ExpenseMapProps> = ({
   // Filter transactions that have valid coordinates
   const geoTransactions = useMemo(() => {
     return transactions.filter((tx) => {
-      if (!tx.location || typeof tx.location.lat !== 'number' || typeof tx.location.lng !== 'number') {
+      if (!tx.location || !isValidCoordinates(tx.location.lat, tx.location.lng)) {
         return false;
       }
       if (currencyFilter !== 'ALL' && tx.currency !== currencyFilter) {
@@ -121,7 +124,7 @@ export const ExpenseMap: React.FC<ExpenseMapProps> = ({
 
   const getCategoryColor = (catId: string) => {
     const cat = categories.find((c) => c.id === catId);
-    return cat ? cat.color : '#3b82f6';
+    return cat ? cat.color : '#2563eb';
   };
 
   const getCategoryName = (catId: string) => {
@@ -130,22 +133,22 @@ export const ExpenseMap: React.FC<ExpenseMapProps> = ({
   };
 
   return (
-    <div className="w-full bg-slate-900/90 backdrop-blur-md rounded-2xl border border-slate-800 shadow-2xl overflow-hidden flex flex-col">
+    <div className="w-full bg-white dark:bg-slate-900/90 backdrop-blur-md rounded-2xl border border-slate-300 dark:border-slate-800 shadow-sm dark:shadow-2xl overflow-hidden flex flex-col transition-colors">
       {/* Top Header & Stats */}
-      <div className="p-4 sm:p-5 border-b border-slate-800 bg-slate-900/95 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 border-b border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900/95 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
+            <span className="p-2 rounded-xl bg-indigo-100 border border-indigo-300 text-indigo-800 dark:bg-indigo-500/10 dark:border-indigo-500/20 dark:text-indigo-400">
               <Compass className="w-5 h-5" />
             </span>
             <div>
-              <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2">
+              <h2 className="text-lg font-bold text-slate-950 dark:text-slate-100 flex items-center gap-2">
                 Mapa Geográfico de Despesas
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20">
                   Google Maps Platform
                 </span>
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Visualize onde suas compras internacionais e locais foram realizadas
               </p>
             </div>
@@ -154,25 +157,27 @@ export const ExpenseMap: React.FC<ExpenseMapProps> = ({
 
         {/* Quick summary badges */}
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          <div className="px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/60 flex items-center gap-2">
-            <Receipt className="w-4 h-4 text-rose-400" />
+          <div className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700/60 flex items-center gap-2">
+            <Receipt className="w-4 h-4 text-rose-700 dark:text-rose-400" />
             <div>
-              <span className="text-slate-400">Gastos no Mapa:</span>{' '}
-              <strong className="text-slate-100">{formatCurrency(totalInBase, baseCurrency)}</strong>
+              <span className="text-slate-600 dark:text-slate-400">Gastos no Mapa:</span>{' '}
+              <strong className="text-slate-950 dark:text-slate-100 font-mono tabular-nums">
+                {formatCurrency(totalInBase, baseCurrency)}
+              </strong>
             </div>
           </div>
 
-          <div className="px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/60 flex items-center gap-2">
-            <Globe2 className="w-4 h-4 text-blue-400" />
+          <div className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700/60 flex items-center gap-2">
+            <Globe2 className="w-4 h-4 text-blue-700 dark:text-blue-400" />
             <div>
-              <span className="text-slate-400">Locais:</span>{' '}
-              <strong className="text-slate-100">{geoTransactions.length} registros</strong> ({uniqueCountries.length} países)
+              <span className="text-slate-600 dark:text-slate-400">Locais:</span>{' '}
+              <strong className="text-slate-950 dark:text-slate-100">{geoTransactions.length} registros</strong> ({uniqueCountries.length} países)
             </div>
           </div>
 
           <button
             onClick={handleGetCurrentLocation}
-            className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium flex items-center gap-1.5 transition-all shadow-sm"
+            className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 dark:hover:bg-indigo-500 text-white font-semibold flex items-center gap-1.5 transition-all shadow-sm"
             title="Centralizar na minha localização"
           >
             <Navigation className="w-3.5 h-3.5" />
@@ -182,15 +187,15 @@ export const ExpenseMap: React.FC<ExpenseMapProps> = ({
       </div>
 
       {/* City Presets Bar */}
-      <div className="px-4 py-2.5 bg-slate-950/60 border-b border-slate-800/80 flex items-center gap-2 overflow-x-auto text-xs">
-        <span className="text-slate-500 flex items-center gap-1 shrink-0 font-medium mr-1">
-          <MapPin className="w-3.5 h-3.5 text-slate-400" /> Cidades:
+      <div className="px-4 py-2.5 bg-slate-100 dark:bg-slate-950/60 border-b border-slate-300 dark:border-slate-800/80 flex items-center gap-2 overflow-x-auto text-xs">
+        <span className="text-slate-700 dark:text-slate-500 flex items-center gap-1 shrink-0 font-semibold mr-1">
+          <MapPin className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" /> Cidades:
         </span>
         {cityPresets.map((preset) => (
           <button
             key={preset.name}
             onClick={() => setMapTarget({ lat: preset.lat, lng: preset.lng, zoom: preset.zoom })}
-            className="px-2.5 py-1 rounded-lg bg-slate-800/60 hover:bg-slate-700/80 text-slate-300 hover:text-white transition-all whitespace-nowrap border border-slate-700/40"
+            className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-900 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white font-medium transition-all whitespace-nowrap border border-slate-300 dark:border-slate-700/40"
           >
             {preset.name}
           </button>
@@ -198,11 +203,11 @@ export const ExpenseMap: React.FC<ExpenseMapProps> = ({
 
         {/* Currency filter */}
         <div className="ml-auto flex items-center gap-2 shrink-0">
-          <Filter className="w-3.5 h-3.5 text-slate-500" />
+          <Filter className="w-3.5 h-3.5 text-slate-600 dark:text-slate-500" />
           <select
             value={currencyFilter}
             onChange={(e) => setCurrencyFilter(e.target.value)}
-            className="bg-slate-800/80 border border-slate-700 rounded-lg px-2 py-1 text-slate-200 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="bg-white dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-slate-950 dark:text-slate-200 font-medium text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             <option value="ALL">Todas as Moedas</option>
             {Object.keys(CURRENCIES).map((c) => (
@@ -215,10 +220,22 @@ export const ExpenseMap: React.FC<ExpenseMapProps> = ({
       </div>
 
       {/* Map Canvas */}
-      <div className="relative w-full h-[520px] bg-slate-950">
+      <div className="relative w-full h-[520px] bg-slate-200 dark:bg-slate-950">
+        {!apiKey ? (
+          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center space-y-2">
+            <MapPin className="w-8 h-8 text-amber-700 dark:text-amber-400" />
+            <h3 className="text-sm font-bold text-slate-950 dark:text-slate-100">
+              Chave do Google Maps não configurada
+            </h3>
+            <p className="text-xs text-slate-700 dark:text-slate-400 max-w-md">
+              Defina <code className="text-slate-950 dark:text-slate-200 font-mono font-semibold">VITE_GOOGLE_MAPS_API_KEY</code> no arquivo <code className="text-slate-950 dark:text-slate-200 font-mono font-semibold">.env</code> local (nunca no código-fonte) para exibir o mapa interativo.
+            </p>
+          </div>
+        ) : (
         <APIProvider apiKey={apiKey}>
           <GoogleMap
             mapId="DEMO_MAP_ID"
+            colorScheme={theme === 'dark' ? 'DARK' : 'LIGHT'}
             defaultCenter={{ lat: 20, lng: 0 }}
             defaultZoom={2}
             gestureHandling="greedy"
@@ -243,9 +260,9 @@ export const ExpenseMap: React.FC<ExpenseMapProps> = ({
                 >
                   <div className="relative group cursor-pointer transition-transform hover:scale-110">
                     <div
-                      className="px-2 py-1 rounded-full text-[11px] font-bold text-white shadow-lg flex items-center gap-1 border-2 border-white/90"
+                      className="px-2 py-1 rounded-full text-[11px] font-bold text-white shadow-lg flex items-center gap-1 border-2 border-white/95"
                       style={{
-                        backgroundColor: isIncome ? '#10b981' : catColor,
+                        backgroundColor: isIncome ? '#059669' : catColor,
                       }}
                     >
                       <span>{CURRENCIES[tx.currency]?.flag || '📍'}</span>
@@ -253,8 +270,8 @@ export const ExpenseMap: React.FC<ExpenseMapProps> = ({
                     </div>
                     {/* Marker pointer tail */}
                     <div
-                      className="w-2 h-2 mx-auto rotate-45 -mt-1 border-r-2 border-b-2 border-white/90"
-                      style={{ backgroundColor: isIncome ? '#10b981' : catColor }}
+                      className="w-2 h-2 mx-auto rotate-45 -mt-1 border-r-2 border-b-2 border-white/95"
+                      style={{ backgroundColor: isIncome ? '#059669' : catColor }}
                     />
                   </div>
                 </AdvancedMarker>
@@ -270,7 +287,7 @@ export const ExpenseMap: React.FC<ExpenseMapProps> = ({
                 }}
                 onCloseClick={() => setSelectedTx(null)}
               >
-                <div className="p-1 max-w-[260px] text-slate-900 font-sans">
+                <div className="p-1 max-w-[260px] text-slate-950 font-sans">
                   <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5 mb-2">
                     <span
                       className="text-[10px] font-semibold px-2 py-0.5 rounded-full text-white"
@@ -278,44 +295,44 @@ export const ExpenseMap: React.FC<ExpenseMapProps> = ({
                     >
                       {getCategoryName(selectedTx.category)}
                     </span>
-                    <span className="text-[11px] text-slate-500 font-mono flex items-center gap-1">
+                    <span className="text-[11px] text-slate-600 font-mono flex items-center gap-1">
                       <Calendar className="w-3 h-3" /> {selectedTx.date}
                     </span>
                   </div>
 
-                  <h4 className="font-bold text-sm text-slate-900 leading-tight">
+                  <h4 className="font-bold text-sm text-slate-950 leading-tight">
                     {selectedTx.title}
                   </h4>
 
                   {selectedTx.location.name && (
-                    <p className="text-xs text-slate-600 mt-1 font-medium flex items-start gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5" />
+                    <p className="text-xs text-slate-700 mt-1 font-medium flex items-start gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-indigo-700 shrink-0 mt-0.5" />
                       <span>{selectedTx.location.name}</span>
                     </p>
                   )}
 
                   {selectedTx.location.address && (
-                    <p className="text-[11px] text-slate-500 pl-4">
+                    <p className="text-[11px] text-slate-600 pl-4">
                       {selectedTx.location.address}
                     </p>
                   )}
 
                   <div className="mt-2.5 pt-2 border-t border-slate-200 flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold block">
+                      <span className="text-[10px] uppercase tracking-wider text-slate-600 font-semibold block">
                         Original
                       </span>
-                      <strong className="text-sm text-slate-900 font-bold">
+                      <strong className="text-sm text-slate-950 font-bold font-mono">
                         {formatCurrency(selectedTx.amount, selectedTx.currency)}
                       </strong>
                     </div>
 
                     {selectedTx.currency !== baseCurrency && (
                       <div className="text-right">
-                        <span className="text-[10px] uppercase tracking-wider text-emerald-600 font-semibold block">
+                        <span className="text-[10px] uppercase tracking-wider text-emerald-700 font-semibold block">
                           Em {baseCurrency}
                         </span>
-                        <strong className="text-xs text-emerald-700 font-bold">
+                        <strong className="text-xs text-emerald-800 font-bold font-mono">
                           {formatCurrency(
                             convertCurrency(selectedTx.amount, selectedTx.currency, baseCurrency, rates),
                             baseCurrency
@@ -326,7 +343,7 @@ export const ExpenseMap: React.FC<ExpenseMapProps> = ({
                   </div>
 
                   {selectedTx.notes && (
-                    <p className="mt-2 text-[11px] text-slate-500 italic bg-slate-50 p-1.5 rounded">
+                    <p className="mt-2 text-[11px] text-slate-700 italic bg-slate-100 p-1.5 rounded">
                       &quot;{selectedTx.notes}&quot;
                     </p>
                   )}
@@ -338,7 +355,7 @@ export const ExpenseMap: React.FC<ExpenseMapProps> = ({
                           onOpenNewTransactionWithLocation(selectedTx.location);
                         }
                       }}
-                      className="w-full mt-2 py-1 px-2 text-xs font-semibold rounded bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center gap-1 shadow-sm"
+                      className="w-full mt-2 py-1.5 px-2 text-xs font-semibold rounded bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center gap-1 shadow-sm"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Adicionar gasto neste local
@@ -349,42 +366,43 @@ export const ExpenseMap: React.FC<ExpenseMapProps> = ({
             )}
           </GoogleMap>
         </APIProvider>
+        )}
 
         {/* Floating map legend / trip list overlay */}
-        <div className="absolute bottom-4 left-4 z-10 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-xl p-3 shadow-2xl max-w-xs hidden sm:block">
-          <span className="text-xs font-bold text-slate-200 flex items-center gap-1.5 mb-2">
-            <Layers className="w-3.5 h-3.5 text-indigo-400" /> Viagens & Cidades Registradas
+        <div className="absolute bottom-4 left-4 z-10 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-300 dark:border-slate-700/80 rounded-xl p-3 shadow-xl max-w-xs hidden sm:block">
+          <span className="text-xs font-bold text-slate-950 dark:text-slate-200 flex items-center gap-1.5 mb-2">
+            <Layers className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-400" /> Viagens & Cidades Registradas
           </span>
           <div className="space-y-1.5 text-xs">
-            <div className="flex items-center justify-between text-slate-300">
+            <div className="flex items-center justify-between gap-4 text-slate-800 dark:text-slate-300">
               <span className="flex items-center gap-1.5">
                 <span>🇧🇷</span> São Paulo, Brasil
               </span>
-              <span className="font-semibold text-emerald-400">BRL</span>
+              <span className="font-bold text-emerald-700 dark:text-emerald-400 font-mono">BRL</span>
             </div>
-            <div className="flex items-center justify-between text-slate-300">
+            <div className="flex items-center justify-between gap-4 text-slate-800 dark:text-slate-300">
               <span className="flex items-center gap-1.5">
                 <span>🇺🇸</span> New York / San Francisco, EUA
               </span>
-              <span className="font-semibold text-blue-400">USD</span>
+              <span className="font-bold text-blue-700 dark:text-blue-400 font-mono">USD</span>
             </div>
-            <div className="flex items-center justify-between text-slate-300">
+            <div className="flex items-center justify-between gap-4 text-slate-800 dark:text-slate-300">
               <span className="flex items-center gap-1.5">
                 <span>🇫🇷</span> Paris, França
               </span>
-              <span className="font-semibold text-indigo-400">EUR</span>
+              <span className="font-bold text-indigo-700 dark:text-indigo-400 font-mono">EUR</span>
             </div>
-            <div className="flex items-center justify-between text-slate-300">
+            <div className="flex items-center justify-between gap-4 text-slate-800 dark:text-slate-300">
               <span className="flex items-center gap-1.5">
                 <span>🇬🇧</span> Londres, Reino Unido
               </span>
-              <span className="font-semibold text-pink-400">GBP</span>
+              <span className="font-bold text-pink-700 dark:text-pink-400 font-mono">GBP</span>
             </div>
-            <div className="flex items-center justify-between text-slate-300">
+            <div className="flex items-center justify-between gap-4 text-slate-800 dark:text-slate-300">
               <span className="flex items-center gap-1.5">
                 <span>🇯🇵</span> Tóquio, Japão
               </span>
-              <span className="font-semibold text-rose-400">JPY</span>
+              <span className="font-bold text-rose-700 dark:text-rose-400 font-mono">JPY</span>
             </div>
           </div>
         </div>

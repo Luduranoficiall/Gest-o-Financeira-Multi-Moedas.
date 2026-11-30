@@ -1,1 +1,75 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* High-Contrast Light Theme (default :root) */
+:root {
+  color-scheme: light;
+  --chart-grid: #cbd5e1;
+  --chart-grid-opacity: 0.9;
+  --chart-axis: #334155;
+  --chart-axis-active: #020617;
+  --chart-income: #047857;
+  --chart-income-hover: #059669;
+  --chart-expense: #be123c;
+  --chart-expense-hover: #e11d48;
+  --chart-net: #4338ca;
+  --chart-net-stroke: #ffffff;
+  --chart-hover-band: #2563eb;
+  --chart-hover-band-opacity: 0.08;
+  --chart-donut-track: #e2e8f0;
+  --chart-donut-empty: #94a3b8;
+  --chart-donut-shadow: drop-shadow(0px 0px 6px rgba(15, 23, 42, 0.35));
+  --chart-trend: #be123c;
+  --chart-trend-dot-stroke: #ffffff;
+}
+
+/* Dark Theme */
+.dark {
+  color-scheme: dark;
+  --chart-grid: #334155;
+  --chart-grid-opacity: 0.55;
+  --chart-axis: #94a3b8;
+  --chart-axis-active: #f1f5f9;
+  --chart-income: #059669;
+  --chart-income-hover: #10b981;
+  --chart-expense: #e11d48;
+  --chart-expense-hover: #f43f5e;
+  --chart-net: #818cf8;
+  --chart-net-stroke: #1e1b4b;
+  --chart-hover-band: #3b82f6;
+  --chart-hover-band-opacity: 0.1;
+  --chart-donut-track: #1e293b;
+  --chart-donut-empty: #334155;
+  --chart-donut-shadow: drop-shadow(0px 0px 8px rgba(255, 255, 255, 0.4));
+  --chart-trend: #f43f5e;
+  --chart-trend-dot-stroke: #1e293b;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

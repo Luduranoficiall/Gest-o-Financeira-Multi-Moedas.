@@ -26,19 +26,19 @@ export const AlertToastStack: React.FC<AlertToastStackProps> = ({
             key={toast.id}
             className={`pointer-events-auto rounded-2xl p-4 border shadow-2xl backdrop-blur-xl flex items-start gap-3 animate-fadeIn ${
               isExceeded
-                ? 'bg-rose-950/95 border-rose-500/50 text-rose-100'
+                ? 'bg-rose-50 border-rose-400 text-rose-950 dark:bg-rose-950/95 dark:border-rose-500/50 dark:text-rose-100'
                 : isWarning
-                ? 'bg-amber-950/95 border-amber-500/50 text-amber-100'
-                : 'bg-slate-900/95 border-emerald-500/40 text-slate-100'
+                ? 'bg-amber-50 border-amber-400 text-amber-950 dark:bg-amber-950/95 dark:border-amber-500/50 dark:text-amber-100'
+                : 'bg-white border-emerald-400 text-slate-950 dark:bg-slate-900/95 dark:border-emerald-500/40 dark:text-slate-100'
             }`}
           >
             <div
               className={`p-2 rounded-xl shrink-0 ${
                 isExceeded
-                  ? 'bg-rose-500/20 text-rose-400'
+                  ? 'bg-rose-200 text-rose-900 dark:bg-rose-500/20 dark:text-rose-400'
                   : isWarning
-                  ? 'bg-amber-500/20 text-amber-400'
-                  : 'bg-emerald-500/20 text-emerald-400'
+                  ? 'bg-amber-200 text-amber-900 dark:bg-amber-500/20 dark:text-amber-400'
+                  : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-400'
               }`}
             >
               {isExceeded ? (
@@ -69,7 +69,7 @@ export const AlertToastStack: React.FC<AlertToastStackProps> = ({
 
             <button
               onClick={() => onDismiss(toast.id)}
-              className="p-1 rounded-lg hover:bg-white/10 transition-colors shrink-0"
+              className="p-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition-colors shrink-0"
               aria-label="Fechar notificação"
             >
               <X className="w-4 h-4" />

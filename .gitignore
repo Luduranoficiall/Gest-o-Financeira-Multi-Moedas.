@@ -1,8 +1,49 @@
+# Dependencies
 node_modules/
+
+# Build & output
 build/
 dist/
 coverage/
-.DS_Store
-*.log
-.env*
+
+# Environment variables & secrets (NEVER commit real secrets)
+.env
+.env.*
 !.env.example
+*.local
+
+# Private keys, certificates & service account credentials
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.jks
+*.keystore
+*secret*.json
+*secrets*.json
+*credentials*.json
+*service-account*.json
+firebase-applet-config.json
+google-services.json
+GoogleService-Info.plist
+
+# Local databases & exported financial statements
+*.sqlite
+*.sqlite3
+*.db
+*.csv
+*.finglobal.json
+
+# Temporary caches & logs
+.gmp_cache/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

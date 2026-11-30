@@ -69,20 +69,20 @@ export const CategoryDonutChart: React.FC<CategoryDonutChartProps> = ({
     : null;
 
   return (
-    <div className="w-full bg-slate-900/80 backdrop-blur-md rounded-2xl p-5 border border-slate-800 shadow-xl">
+    <div className="w-full bg-white dark:bg-slate-900/80 backdrop-blur-md rounded-2xl p-5 border border-slate-300 dark:border-slate-800 shadow-sm dark:shadow-xl transition-colors">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="text-base font-semibold text-slate-100">
+          <h3 className="text-base font-bold text-slate-950 dark:text-slate-100">
             Gastos por Categoria
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600 dark:text-slate-400 font-mono tabular-nums">
             Total: {formatCurrency(grandTotal, baseCurrency)}
           </p>
         </div>
         {activeCategoryId && (
           <button
             onClick={() => handleCategoryClick(activeCategoryId)}
-            className="text-xs text-indigo-400 hover:text-indigo-300 font-medium px-2 py-1 rounded-md bg-indigo-500/10 border border-indigo-500/20"
+            className="text-xs text-indigo-800 dark:text-indigo-400 hover:text-indigo-950 dark:hover:text-indigo-300 font-semibold px-2.5 py-1 rounded-md bg-indigo-100 dark:bg-indigo-500/10 border border-indigo-300 dark:border-indigo-500/20 transition-colors"
           >
             Limpar Filtro
           </button>
@@ -99,7 +99,7 @@ export const CategoryDonutChart: React.FC<CategoryDonutChartProps> = ({
               cy={center}
               r={radius}
               fill="transparent"
-              stroke="#1e293b"
+              stroke="var(--chart-donut-track)"
               strokeWidth={strokeWidth}
             />
 
@@ -109,7 +109,7 @@ export const CategoryDonutChart: React.FC<CategoryDonutChartProps> = ({
                 cy={center}
                 r={radius}
                 fill="transparent"
-                stroke="#334155"
+                stroke="var(--chart-donut-empty)"
                 strokeWidth={strokeWidth}
                 strokeDasharray="4 4"
               />
@@ -134,7 +134,7 @@ export const CategoryDonutChart: React.FC<CategoryDonutChartProps> = ({
                     className="transition-all duration-300 cursor-pointer hover:opacity-90"
                     onClick={() => handleCategoryClick(item.category.id)}
                     style={{
-                      filter: isSelected ? 'drop-shadow(0px 0px 8px rgba(255,255,255,0.4))' : undefined,
+                      filter: isSelected ? 'var(--chart-donut-shadow)' : undefined,
                     }}
                   />
                 );
@@ -146,25 +146,25 @@ export const CategoryDonutChart: React.FC<CategoryDonutChartProps> = ({
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-4">
             {activeItem ? (
               <>
-                <span className="text-xs text-slate-400 font-medium truncate max-w-[120px]">
+                <span className="text-xs text-slate-700 dark:text-slate-400 font-semibold truncate max-w-[120px]">
                   {activeItem.category.name}
                 </span>
-                <span className="text-sm font-bold text-slate-100 mt-0.5">
+                <span className="text-sm font-extrabold text-slate-950 dark:text-slate-100 mt-0.5 font-mono tabular-nums">
                   {formatCurrency(activeItem.amount, baseCurrency)}
                 </span>
-                <span className="text-[11px] text-emerald-400 font-semibold">
+                <span className="text-[11px] text-emerald-800 dark:text-emerald-400 font-bold">
                   {activeItem.percentage.toFixed(1)}%
                 </span>
               </>
             ) : (
               <>
-                <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+                <span className="text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400 font-bold">
                   Despesas
                 </span>
-                <span className="text-sm font-bold text-slate-100 mt-0.5">
+                <span className="text-sm font-extrabold text-slate-950 dark:text-slate-100 mt-0.5 font-mono tabular-nums">
                   {formatCurrency(grandTotal, baseCurrency)}
                 </span>
-                <span className="text-[10px] text-slate-400">
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 font-medium">
                   {categoryData.length} categorias
                 </span>
               </>
@@ -175,7 +175,7 @@ export const CategoryDonutChart: React.FC<CategoryDonutChartProps> = ({
         {/* Categories list with progress bars */}
         <div className="md:col-span-7 flex flex-col gap-2.5 max-h-56 overflow-y-auto pr-1">
           {categoryData.length === 0 ? (
-            <p className="text-xs text-slate-500 italic py-4 text-center">
+            <p className="text-xs text-slate-600 dark:text-slate-500 italic py-4 text-center">
               Nenhuma despesa registrada para o período.
             </p>
           ) : (
@@ -187,32 +187,32 @@ export const CategoryDonutChart: React.FC<CategoryDonutChartProps> = ({
                   onClick={() => handleCategoryClick(item.category.id)}
                   className={`p-2 rounded-xl cursor-pointer transition-all border ${
                     isSelected
-                      ? 'bg-slate-800/90 border-indigo-500/50 shadow-md'
-                      : 'hover:bg-slate-800/50 border-transparent'
+                      ? 'bg-indigo-50 dark:bg-slate-800/90 border-indigo-400 dark:border-indigo-500/50 shadow-sm'
+                      : 'hover:bg-slate-100 dark:hover:bg-slate-800/50 border-transparent'
                   }`}
                 >
                   <div className="flex items-center justify-between text-xs mb-1.5">
                     <div className="flex items-center gap-2 truncate">
                       <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        className="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-black/10 dark:ring-white/10"
                         style={{ backgroundColor: item.category.color }}
                       ></span>
-                      <span className="text-slate-200 font-medium truncate">
+                      <span className="text-slate-900 dark:text-slate-200 font-semibold truncate">
                         {item.category.name}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-slate-300 font-semibold">
+                    <div className="flex items-center gap-2 shrink-0 font-mono tabular-nums">
+                      <span className="text-slate-950 dark:text-slate-300 font-bold">
                         {formatCurrency(item.amount, baseCurrency)}
                       </span>
-                      <span className="text-slate-400 text-[11px] font-mono">
+                      <span className="text-slate-600 dark:text-slate-400 text-[11px] font-semibold">
                         {item.percentage.toFixed(1)}%
                       </span>
                     </div>
                   </div>
 
                   {/* Progress bar */}
-                  <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                  <div className="w-full bg-slate-200 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-500"
                       style={{
