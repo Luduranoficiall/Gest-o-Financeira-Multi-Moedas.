@@ -15,6 +15,7 @@ import {
   CURRENCIES,
   DEFAULT_RATES,
   convertCurrency,
+  fetchExchangeRates,
   formatCurrency,
 } from './services/currencyService';
 import {
@@ -140,6 +141,20 @@ export default function App() {
   const [rates, setRates] = useState<ExchangeRates>(() =>
     safeReadStorage('finglobal_rates', DEFAULT_RATES, isValidRates)
   );
+
+  // Real exchange rates: refresh from the free API when the app opens.
+  // fetchExchangeRates never throws; it falls back to cache or static rates.
+  useEffect(() => {
+    let cancelled = false;
+    fetchExchangeRates()
+      .then((fresh) => {
+        if (!cancelled) setRates(fresh);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Navigation tab
   const [activeTab, setActiveTab] = useState<
@@ -1204,75 +1219,75 @@ export default function App() {
         </div>
 
         {/* Navigation Tabs Bar */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto no-scrollbar border-t border-slate-200 dark:border-slate-900 py-1.5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 overflow-x-auto no-scrollbar border-t border-b border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/70 py-2.5">
           <button
             onClick={() => setActiveTab('dashboard')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all ${
+            className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
               activeTab === 'dashboard'
-                ? 'bg-slate-900 text-white dark:bg-slate-800 dark:text-white border border-slate-900 dark:border-slate-700 shadow-sm'
-                : 'text-slate-700 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-900'
+                ? 'bg-slate-900 text-white dark:bg-slate-800 dark:text-white border border-slate-900 dark:border-slate-600 shadow-md ring-1 ring-slate-900/20 dark:ring-white/25'
+                : 'text-slate-800 dark:text-slate-200 bg-white/70 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-600 hover:text-slate-950 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700'
             }`}
           >
-            <BarChart3 className={`w-3.5 h-3.5 ${activeTab === 'dashboard' ? 'text-indigo-300 dark:text-indigo-400' : 'text-indigo-700 dark:text-indigo-400'}`} /> Visão Geral
+            <BarChart3 className={`w-5 h-5 ${activeTab === 'dashboard' ? 'text-indigo-300 dark:text-indigo-400' : 'text-indigo-700 dark:text-indigo-400'}`} /> Visão Geral
           </button>
 
           <button
             onClick={() => setActiveTab('transactions')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all ${
+            className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
               activeTab === 'transactions'
-                ? 'bg-slate-900 text-white dark:bg-slate-800 dark:text-white border border-slate-900 dark:border-slate-700 shadow-sm'
-                : 'text-slate-700 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-900'
+                ? 'bg-slate-900 text-white dark:bg-slate-800 dark:text-white border border-slate-900 dark:border-slate-600 shadow-md ring-1 ring-slate-900/20 dark:ring-white/25'
+                : 'text-slate-800 dark:text-slate-200 bg-white/70 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-600 hover:text-slate-950 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700'
             }`}
           >
-            <ListFilter className={`w-3.5 h-3.5 ${activeTab === 'transactions' ? 'text-emerald-300 dark:text-emerald-400' : 'text-emerald-700 dark:text-emerald-400'}`} /> Transações & Extrato
+            <ListFilter className={`w-5 h-5 ${activeTab === 'transactions' ? 'text-emerald-300 dark:text-emerald-400' : 'text-emerald-700 dark:text-emerald-400'}`} /> Transações & Extrato
           </button>
 
           <button
             onClick={() => setActiveTab('map')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all ${
+            className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
               activeTab === 'map'
-                ? 'bg-slate-900 text-white dark:bg-slate-800 dark:text-white border border-slate-900 dark:border-slate-700 shadow-sm'
-                : 'text-slate-700 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-900'
+                ? 'bg-slate-900 text-white dark:bg-slate-800 dark:text-white border border-slate-900 dark:border-slate-600 shadow-md ring-1 ring-slate-900/20 dark:ring-white/25'
+                : 'text-slate-800 dark:text-slate-200 bg-white/70 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-600 hover:text-slate-950 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700'
             }`}
           >
-            <Compass className={`w-3.5 h-3.5 ${activeTab === 'map' ? 'text-rose-300 dark:text-rose-400' : 'text-rose-700 dark:text-rose-400'}`} /> Mapa de Gastos (Google Maps)
+            <Compass className={`w-5 h-5 ${activeTab === 'map' ? 'text-rose-300 dark:text-rose-400' : 'text-rose-700 dark:text-rose-400'}`} /> Mapa de Gastos (Google Maps)
           </button>
 
           <button
             onClick={() => setActiveTab('analytics')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all ${
+            className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
               activeTab === 'analytics'
-                ? 'bg-slate-900 text-white dark:bg-slate-800 dark:text-white border border-slate-900 dark:border-slate-700 shadow-sm'
-                : 'text-slate-700 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-900'
+                ? 'bg-slate-900 text-white dark:bg-slate-800 dark:text-white border border-slate-900 dark:border-slate-600 shadow-md ring-1 ring-slate-900/20 dark:ring-white/25'
+                : 'text-slate-800 dark:text-slate-200 bg-white/70 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-600 hover:text-slate-950 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700'
             }`}
           >
-            <TrendingUp className={`w-3.5 h-3.5 ${activeTab === 'analytics' ? 'text-blue-300 dark:text-blue-400' : 'text-blue-700 dark:text-blue-400'}`} /> Gráficos & Relatórios
+            <TrendingUp className={`w-5 h-5 ${activeTab === 'analytics' ? 'text-blue-300 dark:text-blue-400' : 'text-blue-700 dark:text-blue-400'}`} /> Gráficos & Relatórios
           </button>
 
           <button
             onClick={() => setActiveTab('accounts')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all ${
+            className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
               activeTab === 'accounts'
-                ? 'bg-slate-900 text-white dark:bg-slate-800 dark:text-white border border-slate-900 dark:border-slate-700 shadow-sm'
-                : 'text-slate-700 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-900'
+                ? 'bg-slate-900 text-white dark:bg-slate-800 dark:text-white border border-slate-900 dark:border-slate-600 shadow-md ring-1 ring-slate-900/20 dark:ring-white/25'
+                : 'text-slate-800 dark:text-slate-200 bg-white/70 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-600 hover:text-slate-950 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700'
             }`}
           >
-            <Wallet className={`w-3.5 h-3.5 ${activeTab === 'accounts' ? 'text-amber-300 dark:text-amber-400' : 'text-amber-700 dark:text-amber-400'}`} /> Contas & Câmbio
+            <Wallet className={`w-5 h-5 ${activeTab === 'accounts' ? 'text-amber-300 dark:text-amber-400' : 'text-amber-700 dark:text-amber-400'}`} /> Contas & Câmbio
           </button>
 
           <button
             onClick={() => setActiveTab('budgets')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all ${
+            className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
               activeTab === 'budgets'
-                ? 'bg-slate-900 text-white dark:bg-slate-800 dark:text-white border border-slate-900 dark:border-slate-700 shadow-sm'
-                : 'text-slate-700 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-900'
+                ? 'bg-slate-900 text-white dark:bg-slate-800 dark:text-white border border-slate-900 dark:border-slate-600 shadow-md ring-1 ring-slate-900/20 dark:ring-white/25'
+                : 'text-slate-800 dark:text-slate-200 bg-white/70 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-600 hover:text-slate-950 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700'
             }`}
           >
-            <BellRing className={`w-3.5 h-3.5 ${activeTab === 'budgets' ? 'text-amber-300 dark:text-amber-400' : 'text-amber-700 dark:text-amber-400'}`} />
+            <BellRing className={`w-5 h-5 ${activeTab === 'budgets' ? 'text-amber-300 dark:text-amber-400' : 'text-amber-700 dark:text-amber-400'}`} />
             <span>Orçamentos & Alertas</span>
             {budgetAlerts.length > 0 && (
               <span
-                className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold text-white ${
+                className={`px-2 py-0.5 rounded-full text-[11px] font-bold text-white ${
                   budgetAlerts.some((a) => a.severity === 'exceeded')
                     ? 'bg-rose-600 dark:bg-rose-500'
                     : 'bg-amber-600 dark:bg-amber-500'
@@ -1285,13 +1300,13 @@ export default function App() {
 
           <button
             onClick={() => setActiveTab('goals')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all ${
+            className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
               activeTab === 'goals'
-                ? 'bg-slate-900 text-white dark:bg-slate-800 dark:text-white border border-slate-900 dark:border-slate-700 shadow-sm'
-                : 'text-slate-700 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-900'
+                ? 'bg-slate-900 text-white dark:bg-slate-800 dark:text-white border border-slate-900 dark:border-slate-600 shadow-md ring-1 ring-slate-900/20 dark:ring-white/25'
+                : 'text-slate-800 dark:text-slate-200 bg-white/70 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-600 hover:text-slate-950 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700'
             }`}
           >
-            <Target className={`w-3.5 h-3.5 ${activeTab === 'goals' ? 'text-pink-300 dark:text-pink-400' : 'text-pink-700 dark:text-pink-400'}`} /> Metas de Poupança
+            <Target className={`w-5 h-5 ${activeTab === 'goals' ? 'text-pink-300 dark:text-pink-400' : 'text-pink-700 dark:text-pink-400'}`} /> Metas de Poupança
           </button>
         </div>
       </header>
